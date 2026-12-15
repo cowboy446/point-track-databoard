@@ -1,5 +1,9 @@
 {
   "endpoint": "https://myers-javascript-sweet-occasional.trycloudflare.com/status.json",
   "temporary": true,
-  "refresh_seconds": 10
+  "refresh_seconds": 10,
+  "servers": {
+    "b300-1": "https://myers-javascript-sweet-occasional.trycloudflare.com/status.json",
+    "b300-2": "https://managed-blind-important-shown.trycloudflare.com/status.json"
+  }
 }

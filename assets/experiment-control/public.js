@@ -31,7 +31,9 @@ function trackingLink(attempt) {
   return url ? `<a href="${esc(url)}" rel="noopener" target="_blank">SwanLab ↗</a>` : '—';
 }
 let server, pending;
-const noteKey = id => 'quarc:notes:v1:' + server + ':' + id;
+const legacy = {'b300-1':'port1020','b300-2':'port1019'};
+const noteServer = {port1020:'b300-1',port1019:'b300-2'};
+const noteKey = id => 'quarc:notes:v1:' + (noteServer[server] || server) + ':' + id;
 function readNote(id) {
   try { return localStorage.getItem(noteKey(id)) || ''; } catch { return ''; }
 }
@@ -65,7 +67,7 @@ function renderDetails() {
   const group = current.groups.find(g => g.id === e.group_id);
   const fields = [...new Set([e.display_title,e.summary,e.description,group?.purpose].filter(x => x && x !== e.name))];
   byId('context').innerHTML = fields.length ? '<h3>Experiment notes</h3>' + fields.map(v => `<p>${esc(v)}</p>`).join('') : '';
-  byId('detail-body').innerHTML = `<dl class="detail-grid"><dt>Server</dt><dd>${server.toUpperCase()}</dd><dt>Experiment ID</dt><dd>${esc(e.id)}</dd><dt>Group</dt><dd>${esc(groupName(e.group_id))}</dd>
+  byId('detail-body').innerHTML = `<dl class="detail-grid"><dt>Server</dt><dd>${server.replace('port','Port')}</dd><dt>Experiment ID</dt><dd>${esc(e.id)}</dd><dt>Group</dt><dd>${esc(groupName(e.group_id))}</dd>
     <dt>State</dt><dd>${badge(e.state)}</dd><dt>Progress</dt><dd>${esc(progressText(e.progress))}</dd>
     <dt>Latest loss</dt><dd>${lossText(e.progress)}</dd></dl><h3>Attempt history</h3>` + e.attempts.map(a =>
     `<div class="attempt">Attempt ${number(a.number)} / GPU ${esc(a.gpus.join(', '))} / ${badge(a.state)}
@@ -82,7 +84,22 @@ function currentGpuExperiment(experiments, index) {
       attempt.ended == null && attempt.gpus.includes(index);
   }).sort((a, b) => priority[a.state] - priority[b.state])[0];
 }
+function renderStorage(storage) {
+  for (const key of ['local','shared']) {
+    const disk = storage?.[key];
+    const label = byId(key+'-space'), meter = byId(key+'-meter');
+    const free = disk?.available_bytes, total = disk?.total_bytes;
+    meter.hidden = !(Number.isFinite(free) && Number.isFinite(total) && total > 0 && free >= 0 && free <= total);
+    label.classList.toggle('low', !meter.hidden && free / total < 0.1);
+    label.textContent = meter.hidden ? '—' : `${(free/1e12).toFixed(2)} TB free / ${(total/1e12).toFixed(2)} TB`;
+    if (!meter.hidden) {
+      meter.value = 1 - free / total;
+      meter.title = (100 * meter.value).toFixed(1) + '% used';
+    }
+  }
+}
 function renderStatus(value) {
+  renderStorage(value.storage);
   current = value;
   const stale = value.stale || !value.as_of || Date.now() / 1000 - value.as_of > 25;
   byId('connection').textContent = stale ? 'Stale snapshot' : 'Live / read only';
@@ -202,18 +219,19 @@ byId('expand').addEventListener('change', event => document.body.classList.toggl
 byId('refresh').addEventListener('click', refresh);
 document.querySelector('a[href="#groups"]').onclick = () => { byId('groups').open = true; };
 function selectServer(id) {
-  if (server === id || !config?.servers?.[id]) return;
+  if (server === id || !Object.hasOwn(config.servers, id) || !config.servers[id]) return;
   pending?.abort();
   pending = null;
   current = detailId = null;
   server = id;
+  renderStorage(null);
   const url = new URL(location.href);
   url.searchParams.set('server', id);
   history.replaceState(null, '', url);
   document.querySelectorAll('[data-server]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.server === id)));
   byId('local-view').hidden = Boolean(config.local);
   byId('local-view').href = 'http://127.0.0.1:28767/experiments.html?server=' + id;
-  byId('controls').href = 'http://127.0.0.1:' + (id === 'b300-1' ? '28765' : '28766') + '/';
+  byId('controls').href = 'http://127.0.0.1:' + ({port1020:28765,port1019:28766}[id] || '2'+id.slice(4)) + '/';
   byId('details').close();
   for (const key of ['gpus','group-list','experiments','updated','observed','note','context','detail-body']) byId(key).replaceChildren();
   byId('note').value = '';
@@ -229,12 +247,13 @@ function selectServer(id) {
     const response = await fetch('data/experiment-control/config.json', {cache:'no-store'});
     if (!response.ok) throw new Error('Missing endpoint configuration');
     config = await response.json();
-    if (!config.servers?.['b300-1'] || !config.servers?.['b300-2']) throw new Error('Missing server');
+    if (![...document.querySelectorAll('[data-server]')].every(b => config.servers?.[b.dataset.server])) throw new Error('Missing server');
     if (location.hostname === '127.0.0.1' && config.local) byId('scope').textContent = 'LOCAL / READ ONLY';
     byId('transport-note').textContent = config.temporary ? 'Live snapshots use temporary HTTPS endpoints.' : '';
     byId('servers').addEventListener('click', e => selectServer(e.target.closest('button')?.dataset.server));
     if (location.hash === '#groups') byId('groups').open = true;
-    selectServer(new URLSearchParams(location.search).get('server') === 'b300-2' ? 'b300-2' : 'b300-1');
+    const query = new URLSearchParams(location.search).get('server');
+    selectServer(Object.hasOwn(config.servers,query) ? query : Object.hasOwn(legacy,query) ? legacy[query] : 'port1019');
     setInterval(refresh, 10000);
   } catch {
     byId('connection').textContent = 'Not connected';

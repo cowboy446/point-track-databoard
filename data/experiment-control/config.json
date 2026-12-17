@@ -3,7 +3,11 @@
   "temporary": true,
   "refresh_seconds": 10,
   "servers": {
-    "b300-1": "https://myers-javascript-sweet-occasional.trycloudflare.com/status.json",
-    "b300-2": "https://managed-blind-important-shown.trycloudflare.com/status.json"
+    "port1019": "https://managed-blind-important-shown.trycloudflare.com/status.json",
+    "port1020": "https://myers-javascript-sweet-occasional.trycloudflare.com/status.json",
+    "port1021": "https://recovered-motors-instant-shade.trycloudflare.com/status.json",
+    "port1022": "https://played-stays-farmers-belt.trycloudflare.com/status.json",
+    "port1023": "https://involve-attorney-carey-lodging.trycloudflare.com/status.json",
+    "port1024": "https://celebrity-renew-remedies-analytical.trycloudflare.com/status.json"
   }
 }

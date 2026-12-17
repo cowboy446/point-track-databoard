@@ -7,14 +7,14 @@
   <link rel="stylesheet" href="assets/experiment-control/style.css">
   <link rel="stylesheet" href="assets/experiment-control/gpus.css">
   <link rel="stylesheet" href="assets/experiment-control/reviews.css">
-  <link rel="stylesheet" href="assets/experiment-control/overview.css">
-  <script src="assets/experiment-control/public.js" defer></script>
+  <link rel="stylesheet" href="assets/experiment-control/overview.css?v=6">
+  <script src="assets/experiment-control/public.js?v=6" defer></script>
 </head>
 <body>
   <aside class="sidebar">
     <a class="brand" href="index.html"><span class="mark">Q</span><span>QUARC<small>EXPERIMENT OVERVIEW</small></span></a>
     <nav aria-label="Pages"><a href="index.html">Data</a><a href="model.html">Model</a><a href="dense-evaluation.html">Eval</a><a href="#overview" class="selected" aria-current="page">Dashboard</a><a href="#groups">Groups</a><a href="#queue">Shared queue</a><a href="archive.html">Archive</a></nav>
-    <div class="side-note"><span id="scope">PUBLIC / READ ONLY</span><p>Two servers · Read only.<br>Controls use a private connection.</p></div>
+    <div class="side-note"><span id="scope">PUBLIC / READ ONLY</span><p>Six servers · Read only.<br>Controls use a private connection.</p></div>
   </aside>
   <main>
     <header id="overview">
@@ -27,10 +27,18 @@
     </header>
     <div class="toolbar">
       <div id="servers" role="group" aria-label="GPU server">
-        <button data-server="b300-1" aria-pressed="false">B300-1</button>
-        <button data-server="b300-2" aria-pressed="false">B300-2</button>
+        <button data-server="port1019" aria-pressed="false">Port1019</button>
+        <button data-server="port1020" aria-pressed="false">Port1020</button>
+        <button data-server="port1021" aria-pressed="false">Port1021</button>
+        <button data-server="port1022" aria-pressed="false">Port1022</button>
+        <button data-server="port1023" aria-pressed="false">Port1023</button>
+        <button data-server="port1024" aria-pressed="false">Port1024</button>
       </div>
       <span id="observed" class="muted"></span>
+    </div>
+    <div class="storage" aria-label="Storage capacity">
+      <div><span>Local disk</span><strong id="local-space">—</strong><meter id="local-meter" aria-label="Local disk used" hidden></meter></div>
+      <div><span>Shared disk</span><strong id="shared-space">—</strong><meter id="shared-meter" aria-label="Shared disk used" hidden></meter></div>
     </div>
     <div id="error" class="notice" role="status" hidden></div>
     <section class="summary" aria-label="Queue totals">
